@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a2b">
+<title>異世界人生スロット</title>
+<style>
+:root{--bg:#0d1727;--panel:#17263a;--panel2:#20334b;--gold:#e7c77a;--muted:#9fb0c6;--white:#f5f2e9;--line:#354963;--accent:#62c8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#233a58 0,#101b2c 48%,#090f1b 100%);color:var(--white);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
+.app{max-width:620px;margin:auto;min-height:100vh;padding:14px 13px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 2px 12px}
+.logo{font-weight:900;letter-spacing:.08em;color:#f4d99a;font-size:17px;text-shadow:0 2px 14px #d99b4266}
+.smallbtn{background:#24364d;border:1px solid #52647a;border-radius:20px;padding:7px 11px;font-size:12px}
+.panel{background:linear-gradient(145deg,#1c2e45ee,#111d2fee);border:1px solid #40536b;border-radius:17px;padding:14px;box-shadow:0 12px 35px #0005;margin-bottom:12px}
+h1,h2,h3,p{margin:0}h1{font-size:25px;line-height:1.25}h2{font-size:19px}h3{font-size:15px}
+.sub{color:var(--muted);font-size:12px;line-height:1.6}
+.center{text-align:center}.gold{color:var(--gold)}.muted{color:var(--muted)}
+.hidden{display:none!important}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #52647a;background:#0e1928;color:white;margin:7px 0 13px}
+.primary{width:100%;padding:15px 12px;border-radius:14px;font-weight:900;font-size:17px;letter-spacing:.04em;background:linear-gradient(180deg,#f3d58c,#b9873e);color:#241707;box-shadow:0 5px 0 #765128,0 10px 24px #0005;transition:.12s}
+.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #765128}
+.secondary{background:#2a405b;border:1px solid #62758a;border-radius:11px;padding:11px 13px;font-weight:700}
+.jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}
+.job{background:#18283d;border:1px solid #40536b;border-radius:13px;padding:12px 10px;text-align:left;min-height:94px;transition:.15s}
+.job.selected{border:2px solid var(--gold);background:#3a3040;box-shadow:0 0 18px #e7c77a44}
+.job b{display:block;font-size:16px;margin-bottom:4px}.job small{display:block;color:#b8c6d6;line-height:1.45;font-size:11px}
+.job .em{font-size:23px;float:right}
+.progress{height:7px;background:#0a1320;border-radius:9px;overflow:hidden;margin:9px 0 6px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#55bce9,#f0cf7a);width:0;transition:width .4s}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:linear-gradient(160deg,#233953,#142237);border:1px solid #435a72;border-radius:12px;padding:10px 6px;text-align:center;min-height:89px;position:relative;overflow:hidden}
+.stat .name{font-size:11px;color:#bdcde0}.stat .val{font-size:25px;font-weight:900;margin:4px 0 0}.stat .delta{font-size:12px;color:#7ce0ae;font-weight:800}
+.stat.rolling .val{filter:blur(1px);color:#9ddcff}
+.stat.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.92);filter:brightness(1)}45%{transform:scale(1.08);filter:brightness(1.9)}100%{transform:scale(1);filter:brightness(1)}}
+.slotarea{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px}
+.power{flex:1;background:#0d1928;border:1px solid #43566d;border-radius:12px;padding:9px;text-align:center}
+.power strong{font-size:23px;display:block}.power small{font-size:10px;color:var(--muted)}
+.spin{width:116px;height:116px;flex:0 0 116px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff4c8,#e5b85e 42%,#8e592a 100%);border:5px solid #f4dfab;box-shadow:0 0 0 4px #6c4d2d,0 0 25px #f5c66d88,inset 0 -7px 8px #71451d;color:#2c1b0b;font-size:20px;font-weight:1000;text-shadow:0 1px #fff8}
+.spin:disabled{filter:grayscale(.7);opacity:.6}
+.roster{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.chip{border:1px solid #536780;background:#20334b;border-radius:20px;padding:5px 9px;font-size:11px}
+.event{border:1px solid #9b7945;background:linear-gradient(135deg,#3b2d28,#172338);padding:14px;border-radius:14px;margin:10px 0}
+.event h3{color:#f5d28b;font-size:17px;margin-bottom:6px}.choices{display:grid;gap:8px;margin-top:12px}.choices button{background:#263c55;border:1px solid #667b91;border-radius:10px;padding:12px;text-align:left}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;background:#030914df;backdrop-filter:blur(6px)}
+.cutin{max-width:500px;width:100%;text-align:center;padding:26px 16px;border:2px solid var(--gold);border-radius:20px;background:radial-gradient(circle,#4c3852,#15243a 70%);box-shadow:0 0 60px #eac66c77;animation:cut .55s cubic-bezier(.2,.9,.2,1)}
+.cutin .big{font-size:52px;display:block;animation:float 1.2s infinite alternate}.cutin h2{font-size:27px;color:#ffe5a4;text-shadow:0 0 18px #ffc65c;margin:8px}
+@keyframes cut{from{transform:scale(.65) rotate(-3deg);opacity:0}to{transform:scale(1);opacity:1}}@keyframes float{to{transform:translateY(-8px) scale(1.06)}}
+.banner{padding:9px;border-radius:10px;text-align:center;font-size:12px;font-weight:900;background:#263e59;border:1px solid #67809a;margin:8px 0}
+.rush{background:linear-gradient(90deg,#512d20,#a85b27,#512d20);border-color:#f2b85e;color:#ffe9ad;animation:rushglow 1.2s infinite alternate}
+@keyframes rushglow{to{box-shadow:0 0 20px #ffb54499}}
+.footer{font-size:10px;color:#8396ac;text-align:center;line-height:1.6;margin:15px 5px}
+.resultgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.resultitem{padding:10px;border-radius:10px;background:#20334b;font-size:12px}
+#sound{display:flex;align-items:center;gap:8px}
+@media(max-width:360px){.spin{width:98px;height:98px;flex-basis:98px}.stat .val{font-size:22px}.app{padding:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">✦ ISEKAI LIFE SLOT</div><div style="display:flex;gap:6px"><button class="smallbtn" id="soundBtn">♪ 音 ON</button><button class="smallbtn" id="helpBtn">遊び方</button></div></header>
+<section id="setup" class="panel">
+<div class="center"><div style="font-size:44px">🌌</div><h1 class="gold">異世界人生スロット</h1><p class="sub">15回の運命を回し、魔王討伐を目指せ。</p></div>
+<label class="sub" for="playerName">冒険者の名前</label><input id="playerName" maxlength="12" placeholder="空欄ならランダムな名前"/>
+<h3 class="gold">最初の役職を選択</h3><p class="sub">役職によって成長率・イベント・RUSHの恩恵が変わる。</p>
+<div class="jobs" id="jobList"></div>
+<button class="primary" id="startBtn" disabled>この役職で人生を始める</button>
+</section>
+<section id="game" class="hidden">
+<div class="panel">
+<div class="meta"><span id="stageLabel">転生・誕生</span><b id="turnLabel">第1回 / 15回</b></div>
+<div class="progress"><i id="progressBar"></i></div>
+<div class="meta"><span id="nameLabel">冒険者</span><span id="jobLabel">勇者</span></div>
+<div id="modeBanner" class="banner hidden"></div>
+<div class="stats" id="stats"></div>
+<div class="slotarea">
+<div class="power"><small>総合戦闘力</small><strong id="power">0</strong><small>仲間 <b id="partyCount">0</b>人</small></div>
+<button class="spin" id="spinBtn">回す<br><small style="font-size:10px">TAP</small></button>
+<div class="power"><small>人生の評価</small><strong id="rank">F</strong><small id="rarity">素質：？？</small></div>
+</div>
+<div class="meta" style="margin-top:12px"><span id="sectionHint">運命の抽選が待っている</span><span id="rushCount"></span></div>
+<div class="roster" id="roster"></div>
+</div>
+<div id="eventBox" class="event hidden"></div>
+<div class="panel" id="historyPanel"><h3 class="gold">人生の記録</h3><div id="history" class="sub" style="margin-top:8px">まだ記録はありません。</div></div>
+</section>
+<section id="ending" class="panel hidden"></section>
+<div class="footer">このゲームはフィクションの人生シミュレーションです。抽選はゲーム内の成長・イベントを決めるもので、金銭の賭けや換金要素はありません。</div>
+</div>
+<div id="overlay" class="overlay hidden"><div class="cutin"><span class="big" id="cutIcon">✨</span><h2 id="cutTitle">才能覚醒！</h2><p id="cutText" class="sub"></p><button class="secondary" id="cutClose" style="margin-top:17px">続ける</button></div></div>
+<script>
+const jobs=[
+{id:'hero',name:'勇者',em:'🗡️',desc:'仲間が増えやすい。仲間との絆で強くなる。',bonus:{luck:1},party:2.0},
+{id:'beast',name:'動物使い',em:'🐺',desc:'従魔が仲間になりやすく、進化も狙える。',bonus:{luck:1,agi:1},party:2.3},
+{id:'warrior',name:'戦士',em:'🛡️',desc:'筋力・体力が大きく成長する。',bonus:{str:2,vit:2}},
+{id:'mage',name:'魔法使い',em:'🔮',desc:'魔力・知力が大きく成長する。',bonus:{mag:2,int:2}},
+{id:'sage',name:'賢者',em:'📖',desc:'知力と魔力を中心に万能成長。',bonus:{int:2,mag:1,vit:1}},
+{id:'jester',name:'遊び人',em:'🎲',desc:'大成功も大失敗もある波乱万丈型。',bonus:{luck:3},gamble:true},
+{id:'pet',name:'ペット',em:'🐣',desc:'序盤は弱いが、進化できれば最強級。',bonus:{vit:-1,str:-1},pet:true}
+];
+const statDefs=[['str','筋力','💪'],['vit','体力','❤️'],['int','知力','📚'],['agi','素早さ','💨'],['mag','魔力','✨'],['luck','運','🍀']];
+const stages=[
+['転生・誕生','生まれ持った才能が運命を左右する。'],
+['育てられる','家族や環境との出会い。'],
+['育てられる','幼少期の才能が花開く。'],
+['役職選択・修行','選んだ道で基礎を磨く。'],
+['冒険','初めての冒険へ。'],
+['冒険','実力を試す大会。'],
+['冒険','強敵との出会い。'],
+['仲間を増やす','運命の仲間と出会う。'],
+['仲間を増やす','仲間との連携が試される。'],
+['冒険者大会','各地の強者が集う大会。'],
+['大ボス討伐','強大なボスに挑む。'],
+['大ボス討伐','最終決戦への道。'],
+['魔王軍決戦','魔王軍との決戦。'],
+['最終準備','最後の力を振り絞る。'],
+['魔王討伐','人生のすべてを懸けた最終戦。']
+];
+let state=null,selected='hero',busy=false,sound=true,audioCtx=null;
+const $=id=>document.getElementById(id);
+function renderJobs(){ $('jobList').innerHTML=jobs.map(j=>`<button class="job ${selected===j.id?'selected':''}" data-job="${j.id}"><span class="em">${j.em}</span><b>${j.name}</b><small>${j.desc}</small></button>`).join('');document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{selected=b.dataset.job;renderJobs();$('startBtn').disabled=false;});}
+renderJobs();
+function beep(freq=440,dur=.12,type='sine',vol=.04){if(!sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function showCut(title,text,icon='✨',time=0){$('cutTitle').textContent=title;$('cutText').textContent=text;$('cutIcon').textContent=icon;$('overlay').classList.remove('hidden');beep(620,.25,'triangle',.06);if(time){$('cutClose').classList.add('hidden');setTimeout(()=>$('cutClose').classList.remove('hidden'),time)}}
+$('cutClose').onclick=()=>$('overlay').classList.add('hidden');
+function getJob(){return jobs.find(j=>j.id===state.job)}
+function start(){
+let j=jobs.find(x=>x.id===selected),name=$('playerName').value.trim()||pick(['アレン','ユウト','カイル','ミリア','レオン','セシル','ノア']);
+state={name,job:selected,turn:0,stats:{str:5,vit:5,int:5,agi:5,mag:5,luck:5},party:[],items:[],history:[],rush:0,rushTotal:0,life:true,petStage:0,level:1,score:0,origin:pick(['辺境の村','王都','魔法都市','深い森','竜の谷']),talent:pick(['平凡','努力家','早熟','晩成','天才']),wins:0,jobChanges:0};
+Object.entries(j.bonus).forEach(([k,v])=>state.stats[k]+=v);
+$('setup').classList.add('hidden');$('ending').classList.add('hidden');$('game').classList.remove('hidden');$('nameLabel').textContent=name;$('jobLabel').textContent=j.name;
+render();addHistory(`${name}は${state.origin}に人間として転生した。`);if(j.pet)showCut('不思議な転生','人間の姿ではなく、誰かに育てられる特別な人生が始まった。','🐣');
+}
+$('startBtn').onclick=start;
+function total(){return Object.values(state.stats).reduce((a,b)=>a+b,0)+state.party.reduce((a,p)=>a+p.power,0)+state.items.length*5}
+function rank(){let p=total();return p>260?'SS':p>210?'S':p>160?'A':p>115?'B':p>80?'C':p>50?'D':'F'}
+function render(){
+$('turnLabel').textContent=`第${state.turn+1}回 / 15回`;$('progressBar').style.width=(state.turn/15*100)+'%';$('stageLabel').textContent=stages[state.turn][0];$('power').textContent=total();$('rank').textContent=rank();$('rarity').textContent=`素質：${state.talent}`;$('partyCount').textContent=state.party.length;
+$('stats').innerHTML=statDefs.map(([k,n,e])=>`<div class="stat" id="s-${k}"><div class="name">${e} ${n}</div><div class="val">${state.stats[k]}</div><div class="delta">—</div></div>`).join('');
+$('roster').innerHTML=state.party.map(p=>`<span class="chip">${p.em} ${p.name} <small>戦力${p.power}</small></span>`).join('')||'<span class="sub">仲間はまだいない</span>';
+$('sectionHint').textContent=stages[state.turn][1];$('rushCount').textContent=state.rush?`RUSH 残り${state.rush}回`:'';$('modeBanner').classList.toggle('hidden',!state.rush);$('modeBanner').textContent=state.rush?`🔥 RUSH中！ 残り ${state.rush} 回`:'';
+$('spinBtn').disabled=busy;$('history').innerHTML=state.history.slice(-6).reverse().map(x=>'・'+x).join('<br>')||'まだ記録はありません。';
+}
+function addHistory(s){state.history.push(s);$('history').innerHTML=state.history.slice(-6).reverse().map(x=>'・'+x).join('<br>')}
+function weightedColor(){let r=Math.random()*100;return r<10?['灰',0,'#9ba6b4']:r<52?['白',rand(1,2),'#f0f2f5']:r<80?['青',rand(3,4),'#55baff']:r<93?['緑',rand(5,6),'#5de19a']:r<98?['赤',rand(7,9),'#ff6473']:r<99.7?['金',rand(10,13),'#f5c95f']:['虹',rand(15,20),'#e59cff']}
+function stageEvent(){
+let j=getJob(),ev=null;
+let common=[
+['旅の商人','旅の商人から不思議な品を見せられた。','品を買う','買わない'],
+['古代の祠','古い祠から不思議な力を感じる。','祈りを捧げる','調べずに進む'],
+['修行の誘い','謎の師匠が修行を持ちかけてきた。','修行する','断る'],
+['小さな依頼','村人から魔物退治を頼まれた。','引き受ける','今回は断る']
+];
+let exclusive={
+hero:[['運命の仲間','旅の途中で勇敢な剣士と出会った。','仲間に誘う','別れる']],
+beast:[['希少な魔獣','珍しい魔獣がこちらを見つめている。','心を通わせる','そっと離れる']],
+warrior:[['剣聖の稽古','剣聖が一度だけ稽古をつけてくれる。','挑戦する','見送る']],
+mage:[['古代魔法の書','失われた魔法の書を発見した。','解読する','封印する']],
+sage:[['賢者の問い','古代の賢者から難問を出された。','知恵を示す','辞退する']],
+jester:[['運命の大勝負','怪しい幸運師が勝負を持ちかける。','勝負する','やめておく']],
+pet:[['不思議な木の実','甘い香りのする不思議な実を見つけた。','食べてみる','大切にしまう']]
+};
+ev=Math.random()<(j.gamble?.48:.32)?pick(exclusive[j.id]):pick(common);
+return ev;
+}
+function eventChoice(ev,idx){
+let j=getJob(),success=Math.random();
+if(idx===0){
+if(ev[0]==='旅の商人'){if(success<.55){state.items.push('幸運のお守り');state.stats.luck+=3;addHistory('幸運のお守りを手に入れた。')}else{state.stats.luck=Math.max(1,state.stats.luck-1);addHistory('買い物は失敗に終わった。')}}
+else if(ev[0]==='小さな依頼'){if(success<.65){state.stats.str+=3;state.score+=5;addHistory('依頼を達成し、経験を得た。')}else{state.stats.vit=Math.max(1,state.stats.vit-2);addHistory('依頼で苦戦した。')}}
+else {let key=ev[0]==='剣聖の稽古'?'str':ev[0]==='古代魔法の書'?'mag':ev[0]==='賢者の問い'?'int':ev[0]==='運命の大勝負'?'luck':'agi';if(success<.65){state.stats[key]+=rand(5,10);addHistory(`${ev[0]}に成功し、能力が大きく伸びた。`)}else{state.stats.vit=Math.max(1,state.stats.vit-2);addHistory(`${ev[0]}はうまくいかなかった。`)}}
+if(ev[0]==='運命の大勝負'&&success<.25){state.stats.luck+=15;state.items.push('大勝負の勲章');showCut('奇跡の大当たり！','信じられない幸運が舞い込んだ！','🎰')}
+if(ev[0]==='運命の仲間'&&success<.8)addParty('剣士カイル','🗡️',rand(12,22));
+if(ev[0]==='希少な魔獣'&&success<.75)addParty('月狼','🐺',rand(14,24));
+if(ev[0]==='不思議な木の実'&&success<.45){state.petStage++;state.stats.vit+=5;showCut('未知の力が目覚めた','体の奥に眠る力が反応している。','🐉')}
+}else{state.stats.luck+=1;addHistory('慎重な判断で危険を避けた。')}
+$('eventBox').classList.add('hidden');render();
+}
+function addParty(name,em,power){if(state.party.length>=5)return;state.party.push({name,em,power});addHistory(`${name}が仲間になった！`);showCut('仲間が加入！',`${name}が仲間になった！`,em)}
+function tournament(){
+let power=total(),luck=state.stats.luck,roll=Math.random()*100,score=power+luck*1.2;
+let outcome=score>220?(roll<55?'優勝':roll<83?'準優勝':'ベスト4'):score>155?(roll<25?'優勝':roll<55?'ベスト4':roll<82?'ベスト8':'予選突破'):score>100?(roll<12?'ベスト8':roll<45?'予選突破':'予選敗退'):(roll<20?'予選突破':'予選敗退');
+if(outcome==='優勝'){state.stats.str+=8;state.stats.luck+=4;state.wins++;state.score+=30;showCut('大会優勝！','圧倒的な実力で大会を制した！','🏆')}
+else if(outcome==='準優勝'||outcome==='ベスト4'){state.stats.vit+=4;state.score+=15;showCut('大会健闘！',`${outcome}まで勝ち進んだ！`,'🥈')}
+else addHistory(`大会結果：${outcome}`);
+addHistory(`大会結果は「${outcome}」だった。`);
+}
+function deathCheck(){
+let base=[0.5,1,1.5,2,3,4,5,3,3,5,8,8,10,6,0][state.turn];
+let defense=state.stats.vit*.035+state.stats.luck*.025+state.party.length*.5;
+let risk=Math.max(.2,base-defense);
+if(state.job==='pet'&&state.petStage===0)risk*=1.65;
+if(state.job==='jester')risk*=Math.random()<.5?.55:1.45;
+return Math.random()*100<risk;
+}
+function maybeRush(){
+if(state.rush>0){state.rush--;return}
+let chance=state.job==='jester'?0.10:0.065;
+if(state.stats.luck>20)chance+=.025;
+if(Math.random()<chance){state.rush=rand(2,3);state.rushTotal++;showCut('異世界RUSH突入！','成長の大チャンス！連続スロットが始まる！','🔥')}
+}
+function roll(){
+if(busy||!state||!state.life)return;busy=true;$('spinBtn').disabled=true;$('eventBox').classList.add('hidden');beep(180,.2,'sawtooth',.025);
+let j=getJob(),results={};let cards=[...document.querySelectorAll('.stat')];cards.forEach(c=>c.classList.add('rolling'));
+let ticks=0;let interval=setInterval(()=>{cards.forEach((c,i)=>{c.querySelector('.val').textContent=rand(1,99);});ticks++;beep(300+ticks*28,.035,'square',.009);if(ticks>=13){clearInterval(interval);finishRoll(j)}},85);
+}
+function finishRoll(j){
+let deltas={};let rushBoost=state.rush?1.65:1;
+statDefs.forEach(([k])=>{
+let [color,amount,hex]=weightedColor();
+let affinity=(j.bonus[k]||0)>0?1.35:1;
+if(j.gamble&&Math.random()<.15)amount=amount===0?rand(10,16):amount*2;
+if(j.pet&&state.petStage===0)amount=Math.floor(amount*.55);
+amount=Math.round(amount*affinity*rushBoost);
+deltas[k]=amount;
+let el=$('s-'+k);el.classList.remove('rolling');el.querySelector('.val').textContent=state.stats[k]+amount;el.querySelector('.delta').textContent=amount?`+${amount} ${color}`:'±0 灰';el.style.borderColor=hex;el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),600);
+state.stats[k]+=amount;
+});
+let best=Object.entries(deltas).sort((a,b)=>b[1]-a[1])[0];
+state.turn++;state.level++;state.score+=Object.values(deltas).reduce((a,b)=>a+b,0);
+let rare=Object.values(deltas).some(x=>x>=15);
+beep(rare?880:520,.2,'triangle',.05);
+if(rare)showCut('虹の才能が輝く！','驚異的な成長を遂げた！','🌈');
+else if(Math.random()<.045)showCut('運命のカットイン！','眠っていた才能がわずかに目覚めた。','⚡');
+if(state.job==='pet'&&state.petStage<2&&Math.random()<(state.petStage===0?.025:.07)){state.petStage++;showCut(state.petStage===1?'ドラゴンの血が覚醒！':'竜の力が成長！','ペットの体に伝説の竜の力が宿った。','🐉');}
+if(state.job==='pet'&&state.petStage>=2&&Math.random()<.006){state.petStage=3;state.stats.str+=35;state.stats.vit+=35;state.stats.mag+=35;showCut('神竜へ最終進化！','最強種・神竜へと進化した！','🐲');}
+if(state.turn===6||state.turn===10){tournament()}
+maybeRush();
+let risk=deathCheck();
+if(risk){busy=false;render();showCut('人生の危機！','運命の分かれ道。最後の力で乗り越えられるか？','⚠️');setTimeout(()=>{if(state.life){let save=state.stats.vit+state.stats.luck+state.party.length*5;if(Math.random()*100<Math.min(85,save)){state.stats.vit=Math.max(1,state.stats.vit-4);addHistory('危機を乗り越えた！');showCut('奇跡の復活！','絶体絶命の危機から生還した！','✨');}else endGame(false)}},900);return}
+let ev=stageEvent();
+if(state.turn===15){busy=false;render();finalBattle();return}
+if(ev){$('eventBox').classList.remove('hidden');$('eventBox').innerHTML=`<h3>✦ ${ev[0]}</h3><p class="sub">${ev[1]}</p><div class="choices"><button data-choice="0">${ev[2]}</button><button data-choice="1">${ev[3]}</button></div>`;$('eventBox').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{eventChoice(ev,+b.dataset.choice);busy=false;render()});}
+else{addHistory(`${stages[state.turn-1][0]}を進んだ。`);busy=false;render()}
+}
+function finalBattle(){
+let power=total(),team=state.party.reduce((a,p)=>a+p.power,0),petBonus=state.petStage===3?100:state.petStage===2?35:0;
+let chance=Math.max(3,Math.min(97,Math.round((power+team+petBonus-80)/2.8)));
+let win=Math.random()*100<chance;
+if(win){state.wins++;showCut('魔王討伐成功！','あなたは世界を救った。','👑');setTimeout(()=>endGame(true),800)}
+else{showCut('魔王に敗北…','あと一歩届かなかった。','🌑');setTimeout(()=>endGame(false),800)}
+}
+function endGame(win){
+state.life=false;$('game').classList.add('hidden');$('ending').classList.remove('hidden');
+let j=getJob(),pet=state.petStage===3?'神竜':state.petStage===2?'竜種':state.petStage===1?'竜の血覚醒':'通常';
+$('ending').innerHTML=`<div class="center"><div style="font-size:54px">${win?'👑':'🌌'}</div><h1 class="gold">${win?'魔王討伐成功！':'人生の終わり'}</h1><p class="sub">${state.name}の異世界人生が終わった。</p></div><div class="event"><h3>${j.em} ${j.name}としての人生</h3><p class="sub">出身：${state.origin} ／ 素質：${state.talent}<br>到達：15回中${state.turn}回<br>ペット進化：${pet}<br>大会優勝：${state.wins}回<br>RUSH突入：${state.rushTotal}回</p></div><h3 class="gold">最終ステータス</h3><div class="resultgrid">${statDefs.map(([k,n,e])=>`<div class="resultitem">${e} ${n}<b style="float:right">${state.stats[k]}</b></div>`).join('')}</div><div class="event center"><div class="sub">総合戦闘力</div><h1>${total()}</h1><h2 class="gold">ランク ${rank()}</h2></div><button class="primary" id="again">もう一度人生を始める</button><button class="secondary" id="prob" style="width:100%;margin-top:9px">確率・ゲーム情報</button>`;
+$('again').onclick=()=>{state=null;$('ending').classList.add('hidden');$('setup').classList.remove('hidden');$('startBtn').disabled=false;renderJobs()};
+$('prob').onclick=()=>showCut('抽選について','成長色の基本確率：灰10%、白42%、青28%、緑13%、赤5%、金1.7%、虹0.3%。役職・RUSH・素質による補正が加わります。','📊');
+}
+$('spinBtn').onclick=roll;
+$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'♪ 音 ON':'♪ 音 OFF';if(sound)beep(660)};
+$('helpBtn').onclick=()=>showCut('遊び方','役職を選んで人生を開始。回すボタンで15回の成長抽選を進めます。能力・仲間・運で大会や魔王戦の結果が変わります。','📜');
+</script>
+</body>
+</html>
