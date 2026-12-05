@@ -16,7 +16,7 @@ export async function renderCardPNG(d) {
   const [c1, c2] = TIER[d.tier] || TIER.r, rainbow = d.tier === "ssr" || d.tier === "ur", bg = d.tier === "ur" ? "#000000" : "#040814";
   const allText = [d.title, d.name, d.pos, d.text ? [T.logo, T.life(d.life), T.total, T.cohort, T.rankSfx, T.talent, T.set(d.talent), T.gtype(d.gtype)].join("") : "野球人生スロット回目の人生総合同学年人中位素質設定成長の型", ...d.abil.map(a => a.label), ...d.hist.flat(), d.stat.label, ...d.stat.items.flat(), d.gtype].join("");
   await Promise.all([`800 30px ${MIN}`, `700 12px ${UI}`, `900 12px ${UI}`, `700 40px ${NUM}`, `600 16px ${NUM}`].map(f => document.fonts.load(f, allText).catch(() => {})));
-  const [art, emblem] = await Promise.all([img(`assets/cover-${d.role === "pitcher" ? "pitcher" : "fielder"}.webp`), img("assets/emblem.webp")]);
+    const [art, emblem] = await Promise.all([img(d.role === "pitcher" ? "assets/cover-mage.svg" : "assets/cover-blade.svg"), img("assets/emblem.svg")]);
 
   const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
   const lin = (x0, y0, x1, y1, stops) => { const q = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => q.addColorStop(o, c)); return q; };

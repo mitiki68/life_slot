@@ -4,6 +4,7 @@ import * as E from "./engine.js";
 import { renderCardPNG } from "./share.js";
 import { storeLink, WAITLIST_URL, WAITLIST_INTL, IS_LOCAL, QUOTE_URL } from "./config.js";
 import { LANG, IS_JA, PACK, t as msg, tr, trShort, visualLen, setLang, LANGS, LANG_NAMES, HTML_LANG } from "./i18n.js";
+import { themeText, themeSheet } from "./theme-ja.js";
 
 const $ = id => document.getElementById(id);
 // 演出の待ち(sleep)も「動いている」に数える(下の「休み」が演出の途中で飾りを止めないように)
@@ -23,17 +24,17 @@ document.body.classList.toggle("is-demo", DEMO);
 const NAME_MAX = PACK ? PACK.nameMax || 8 : 8;
 // 結果カードの画像に描く決まった文字(日本語以外のときだけ渡す。日本語は share.js の元の文字のまま)
 const cardText = rank => ({ logo: msg("野球人生スロット"), life: n => msg("{n}回目の人生", { n }), total: msg("総合"), cohort: msg("同学年 41,000人中"),
-  rankSfx: PACK.ordinal ? PACK.ordinal(rank) : msg("位"), talent: msg("素質"), set: n => msg("設定{n}", { n }), gtype: g => msg("成長の型　{g}", { g }), fonts: PACK.canvasFonts || null });
+  rankSfx: PACK && PACK.ordinal ? PACK.ordinal(rank) : msg("位"), talent: msg("素質"), set: n => msg("設定{n}", { n }), gtype: g => msg("成長の型　{g}", { g }), fonts: PACK && PACK.canvasFonts || null });
 
 const LO = [0, 1, 3, 5, 7, 10, 15], HI = [0, 2, 4, 6, 9, 13, 20];   // 回っている間に流れる数字の見た目用(抽選は engine.js)
-const POS = ["捕手", "一塁手", "二塁手", "三塁手", "遊撃手", "左翼手", "中堅手", "右翼手"];
-const SEI = ["佐藤", "鈴木", "高橋", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤", "吉田", "山田", "松本", "井上", "木村", "清水", "斎藤", "山口", "池田", "橋本", "石川", "前田", "藤田", "岡田"];
-const MEI = ["陽翔", "蓮", "湊", "悠真", "大和", "颯太", "樹", "陸", "翔", "健太", "大翔", "蒼", "律", "朝陽", "悠人", "一輝", "拓海", "航", "颯", "晴"];
+const POS = ["星剣士", "守護騎士", "炎術師", "風使い", "大地の盾", "月弓使い", "星読み", "竜騎士"];
+const SEI = ["ルナ", "ソラ", "アリア", "ノア", "ミラ", "セナ", "ユイ", "リオ", "エマ", "カイ", "フィン", "エル"];
+const MEI = ["星", "月", "暁", "流星", "蒼", "光", "風", "銀河", "陽", "雫"];
 
 /* ---------- 端末に残すもの(回数・最高順位・前回の入力) ---------- */
 const store = {
-  get(k, d) { try { const v = localStorage.getItem("cs_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("cs_" + k, JSON.stringify(v)); } catch { /* 保存できなくても遊べる */ } },
+  get(k, d) { try { const v = localStorage.getItem("astra_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("astra_" + k, JSON.stringify(v)); } catch { /* 保存できなくても遊べる */ } },
 };
 
 /* ---------- 状態 ---------- */
@@ -324,14 +325,14 @@ async function cup(stage) {
 
 /* ---------- 分かれ道 ---------- */
 const FORK = {
-  jh: { stage: "中学進学", kicker: "同学年の上位15%", title: "強豪クラブから<br>誘いが来た", say: "「硬式で、上を<br>目指してみないか」", imgA: ["fork-club", "70% 20%"], imgB: ["fork-school", "50% 16%"], a: "強豪クラブ", b: "中学の部活", aN: "3人に1人", bN: "3人に2人", aH: 3, bH: 3, bOn: 2 },
-  hs: { stage: "高校進学", kicker: "同学年の上位12%", title: "強豪私立から<br>スカウトが来た", say: "「うちで、甲子園を<br>目指さないか」", imgA: ["fork-elite", "72% 22%"], imgB: ["fork-public", "74% 24%"], a: "強豪私立", b: "地元の公立", aN: "5人に1人", bN: "2人に1人", aH: 5, bH: 2, bOn: 1 },
+  jh: { stage: "遠征期への旅立ち", kicker: "星の素質を見出された", title: "星灯りギルドから<br>招待が届いた", say: "「仲間と星空を<br>旅しないか」", imgA: ["guild-elite", "70% 20%"], imgB: ["guild-wander", "50% 16%"], a: "星灯りギルド", b: "王国探索団", aN: "特別な訓練", bN: "自分のペース", aH: 3, bH: 3, bOn: 2 },
+  hs: { stage: "星冠学院への分岐", kicker: "星の導きが強まる", title: "王立魔導院から<br>導きが届いた", say: "「星の秘密を<br>解き明かさないか」", imgA: ["guild-academy", "72% 22%"], imgB: ["guild-frontier", "74% 24%"], a: "王立魔導院", b: "辺境ギルド", aN: "魔法と知恵を磨く", bN: "力を着実に伸ばす", aH: 5, bH: 2, bOn: 1 },
 };
 let forkResolve = null, forkKind = "hs";
 function showFork(kind) {
   forkKind = kind; const f = FORK[kind];
   $("forkStage").textContent = msg(f.stage); $("forkKicker").textContent = msg(f.kicker); $("forkTitle").innerHTML = msg(f.title); $("forkSay").innerHTML = msg(f.say);
-  [["forkImgA", f.imgA], ["forkImgB", f.imgB]].forEach(([id, [src, pos]]) => { $(id).style.backgroundImage = `url(assets/${src}.webp)`; $(id).style.backgroundPosition = pos; });
+  [["forkImgA", f.imgA], ["forkImgB", f.imgB]].forEach(([id, [src, pos]]) => { $(id).style.backgroundImage = 'url(assets/' + src + '.svg)'; $(id).style.backgroundPosition = pos; });
   $("forkNameA").textContent = msg(f.a); $("forkNameB").textContent = msg(f.b); $("forkOv").textContent = total();
   const [ca, cb] = document.querySelectorAll(".fcard");
   [ca, cb].forEach(c => c.classList.remove("picked", "lost", "sel", "unsel")); forkSel = null; paintForkBtn();
@@ -497,23 +498,23 @@ const pageUrl = () => location.origin + location.pathname;
 async function shareResult() {
   const r = U.result; if (!r) return;
   const text = !IS_JA ? `${PACK.share({ title: tr(r.title), total: r.total, rank: fmt(r.rank), cohort: fmt(E.COHORT), tier: r.tier })}\n${PACK.tag}`
-    : r.share.includes("#野球人生スロット") ? r.share : `${r.share}\n#野球人生スロット`;
+    : r.share.includes("#星空ギルド") ? r.share : `${r.share}\n#星空ギルド`;
   // 文の最後に付けるアドレス: 元の投稿のアドレスなら、X ではその投稿の引用リポストになる(なければこのページへのリンク)。
   // 日本語以外は、その言語のカードが出る入口(/en/ など)へのリンクにする(引用元の告知は日本語のため)
   const link = !IS_JA ? `${location.origin}/${LANG}/` : QUOTE_URL || pageUrl();
-  const file = U.png && new File([U.png], "yakyu-jinsei.png", { type: "image/png" });
+  const file = U.png && new File([U.png], "astra-adventure.png", { type: "image/png" });
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: `${text}\n${link}` }); } catch { /* 取り消しても何もしない */ } return; }
   window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`, "_blank", "noopener");
 }
 function saveImage() {
   if (!U.png) return toast(msg("画像を作っています。少し待ってもう一度押してください"));
   const url = URL.createObjectURL(U.png), a = document.createElement("a");
-  a.href = url; a.download = "yakyu-jinsei.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  a.href = url; a.download = "astra-adventure.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   toast(msg("画像を保存しました"));
 }
 
 /* ---------- はじめの画面 ---------- */
-const form = { role: store.get("role", "fielder"), pos: store.get("pos", "遊撃手") };
+const form = { role: store.get("role", "fielder"), pos: store.get("pos", "星剣士") };
 function paintTitle() {
   const lives = store.get("lives", 1), best = store.get("best", 0);
   $("ttLife").textContent = msg("{n}回目の人生", { n: lives }); $("ttBest").innerHTML = best ? msg("これまでの最高 <b>{n}</b>位", { n: fmt(best), sfx: PACK && PACK.ordinal ? PACK.ordinal(best) : "" }) : "";
@@ -542,6 +543,7 @@ function startLife(role = form.role, fixedSeed = null) {
 /* ---------- 確率と出典 ---------- */
 const pc = (v, d = 2) => v == null || Number.isNaN(Number(v)) ? "—" : (Number(v) * 100).toFixed(d) + "%";
 function openSheet() {
+  if (IS_JA) { $("sheetBody").innerHTML = themeSheet(); $("sheet").hidden = false; return; }
   const C = E.CALIB || {}, sw = c => `<i class="sw" style="background:${c}"></i>`;
   if (PACK) { $("sheetBody").innerHTML = PACK.sheet(C, pc, sw); $("sheet").hidden = false; return; }
   $("sheetBody").innerHTML = `
@@ -582,8 +584,16 @@ function applyStatic() {
   sel.innerHTML = LANGS.map(l => `<option value="${l}"${l === LANG ? " selected" : ""}>${LANG_NAMES[l]}</option>`).join("");
   sel.addEventListener("change", () => { if (sel.value !== LANG) setLang(sel.value); });
   // タブの題は画面の言語に合わせる(/en/ などの入口は、Xのカード用にその言語の題が書いてある)
-  const JA_TITLE = "野球人生スロット｜同い年の高校球児4万1千人の1人になる";
-  if (IS_JA) { if (document.title !== JA_TITLE) document.title = JA_TITLE; return; }
+  const JA_TITLE = "星空ギルド｜星を回して冒険者を育てる";
+  if (IS_JA) {
+    document.title = msg(JA_TITLE);
+    const walk = document.createTreeWalker(phone, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) n.nodeValue = tr(n.nodeValue);
+    for (const el of phone.querySelectorAll("[placeholder],[aria-label]")) for (const a of ["placeholder", "aria-label"]) {
+      const value = el.getAttribute(a); if (value) el.setAttribute(a, tr(value));
+    }
+    return;
+  }
   if (PACK.font) {   // ハングル・繁体字の書体(その言語のときだけ読む)
     const link = document.createElement("link"); link.rel = "stylesheet"; link.href = PACK.font.href; document.head.appendChild(link);
     for (const [k, v] of Object.entries(PACK.font.vars)) document.documentElement.style.setProperty(k, v);

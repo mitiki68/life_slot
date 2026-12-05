@@ -15,9 +15,9 @@ const VEL = [[0, 45], [10, 70], [20, 90], [30, 108], [40, 122], [50, 133], [60, 
 export function kmh(v) { for (let i = 1; i < VEL.length; i++) if (v <= VEL[i][0]) { const [a, x] = VEL[i - 1], [b, y] = VEL[i]; return Math.round(x + (y - x) * (v - a) / (b - a)); } return 165; }
 export const COHORT = 41000;
 export const TYPES = ["早熟", "普通", "晩成"];
-export const POS = ["捕手", "一塁手", "二塁手", "三塁手", "遊撃手", "左翼手", "中堅手", "右翼手"];
+export const POS = ["星剣士", "守護騎士", "炎術師", "風使い", "大地の盾", "月弓使い", "星読み", "竜騎士"];
 // 架空の球団名(マイキャリ本体 scenario-codex/public/scenario/pro-career.js の12球団と同じ)
-export const TEAMS = ["北海道ウォリアーズ", "東北クロウズ", "東京タイタンズ", "神奈川ベイコメッツ", "愛知ワイバーンズ", "大阪チーターズ", "千葉セイラーズ", "埼玉パンサーズ", "東京カモメーズ", "大阪バイソンズ", "瀬戸内シャークス", "博多イエローズ"];
+export const TEAMS = ["北天星灯りギルド", "東雲の旅団", "王都銀河院", "月影の守護団", "火群の魔導院", "蒼海の冒険者組合", "風渡りギルド", "白樺の探索団", "流星の星詠み院", "竜骨渓谷の騎士団", "瀬戸内星舟隊", "暁の自由冒険団"];
 
 const BASE = [10, 42, 28, 13, 5, 1.7, 0.3], LO = [0, 1, 3, 5, 7, 10, 15], HI = [0, 2, 4, 6, 9, 13, 20];
 const TAL_P = [0.25, 0.30, 0.25, 0.13, 0.05, 0.02], TAL_M = [0.80, 0.91, 1.0, 1.10, 1.22, 1.36];
@@ -557,7 +557,7 @@ function farmLine(L, ikusei, inMLB) {
   const ref = P.refP - P.farmGap, q = 0.35 * v.velocity + 0.30 * v.control + 0.35 * v.breaking;
   return `${pre}防御率${clamp(3.5 - ((q * 0.85 + v.mental * 0.15) - ref) * 0.05 + gauss(L) * 0.4, 1.8, 6.0).toFixed(2)}`;
 }
-const PRO_AFTER = ["球団のスカウトになった", "解説者として球場に通う", "少年野球の監督になった", "地元で飲食店を開いた", "球団のコーチになった", "会社員として第二の人生へ"];
+const PRO_AFTER = ["新しい冒険者を導く星見になった", "星の闘技場で旅の語り部になった", "故郷で冒険者道場を開いた", "辺境の宿屋で旅人を迎えている", "大陸ギルドの師匠になった", "世界を巡る第二の旅へ"];
 export function proCareer(L) {
   if (L.pro) return L.pro;
   if (!L.draft) return null;
@@ -773,9 +773,9 @@ export function result(L) {
   else stat = statItems(L, L.stats.hs, "高校通算");
   const rk = rank(L), tot = total(L);
   const TIER_JP = { n: "", r: "", sr: "", ssr: "【プロ入り】", ur: "【伝説】" };
-  let share = `野球人生スロットで「${title}」になった。総合${tot}・同学年${fmt(COHORT)}人中${fmt(rk)}位${TIER_JP[tier]}`;
+  let share = `星空ギルドで「${title}」になった。総合力${tot}・同世代${fmt(COHORT)}人中${fmt(rk)}位${TIER_JP[tier]}`;
   const last = rows[rows.length - 1], extra = ` ${last[0]}：${last[1]}`;
-  const tag = " #野球人生スロット";
+  const tag = " #星空ギルド";
   if (!extra.includes("---") && (share + extra + tag).length <= 120) share += extra;   // 成績が付かなかった行(打率--- など)は投稿文に入れない
   share = (share + tag).slice(0, 120);
   return { title, tier, hist: rows, stat, rank: rk, total: tot, talent: L.talent + 1, gtype: TYPES[L.gtype], after: L.after || null, share };

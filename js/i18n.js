@@ -1,10 +1,11 @@
 // 表示する言語を決めて、文を言語ごとに置き換える(2026-12-01)
 // 日本語のときは何も置き換えない(画面の日本語は元のまま)。計算(engine.js)は日本語の文を返すので、表示する直前にここで訳す。
+import { themeText } from "./theme-ja.js";
 //   言語の決め方: アドレスの ?lang= → 本人が選んだ言語(端末に記憶) → ブラウザの言語(ja/ko/zh) → それ以外は英語。
 //   ただしブラウザの言語が英語などでも、端末の時間帯が日本なら日本語にする(英語設定の iPhone を使う日本人に日本語を出すため)。
-export const LANGS = ["ja", "en", "ko", "zh"];
-export const LANG_NAMES = { ja: "日本語", en: "English", ko: "한국어", zh: "繁體中文" };
-export const HTML_LANG = { ja: "ja", en: "en", ko: "ko", zh: "zh-Hant" };
+export const LANGS = ["ja"];
+export const LANG_NAMES = { ja: "日本語" };
+export const HTML_LANG = { ja: "ja" };
 const KEY = "cs_lang";
 
 export function detectLang({ query = null, stored = null, languages = [], timeZone = "" } = {}) {
@@ -29,8 +30,8 @@ function browserLang() {
   const languages = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).filter(Boolean);
   return detectLang({ query, stored, languages, timeZone });
 }
-export const LANG = inBrowser ? browserLang() : "ja";
-export const IS_JA = LANG === "ja";
+export const LANG = "ja";
+export const IS_JA = true;
 // 日本語以外のときだけ、その言語の文の表を読む(日本語の人は余分なファイルを読まない)
 export const PACK = IS_JA ? null : (await import(`./lang/${LANG}.js`)).default;
 
@@ -41,7 +42,10 @@ export function setLang(lang) {
 
 const fill = (s, p) => p ? String(s).replace(/\{(\w+)\}/g, (_, k) => p[k] ?? "") : s;
 // 画面の文(main.js などに書いてある日本語)。日本語の文そのものを鍵にして引く
-export function t(ja, p) { return fill(PACK ? (PACK.ui[ja] ?? ja) : ja, p); }
+export function t(ja, p) {
+  const text = fill(PACK ? (PACK.ui[ja] ?? ja) : ja, p);
+  return IS_JA ? themeText(text) : text;
+}
 
 /* ---------- 計算が返す日本語の文を訳す ---------- */
 // 形の決まった文(数字が入るもの)。訳し方は言語ごとの fmt[名前] が持つ
@@ -81,7 +85,7 @@ export function translate(pack, s, onMiss) {
   if (onMiss) onMiss(str);
   return str;
 }
-export function tr(s) { return PACK ? translate(PACK, s) : s; }
+export function tr(s) { return IS_JA ? themeText(s) : (PACK ? translate(PACK, s) : s); }
 // 経歴の札(小6・高卒など)は狭いので、短い言い方を先に使う
 export function trShort(s) { return PACK && PACK.histLabel && PACK.histLabel[s] != null ? PACK.histLabel[s] : tr(s); }
 // 文字の見た目の幅(漢字・かな・ハングル=1、英字や数字=0.55)。称号や演出の文字の大きさを決めるのに使う(日本語のときは使わない)

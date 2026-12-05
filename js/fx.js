@@ -67,5 +67,5 @@ export function createFx(canvas) {
   return api;
 }
 
-export const RAINBOW = ["#ff3d6e", "#ff9a3d", "#ffe14a", "#3dff9a", "#3dc8ff", "#9a6bff", "#ffffff"];
-export const GOLDS = ["#fff7c9", "#ffe066", "#ffc93c", "#ffa20d", "#ffffff"];
+export const RAINBOW = ["#ff91d2", "#ffcf83", "#fff4ba", "#9ff5d2", "#9feaff", "#baa6ff", "#ffffff"];
+export const GOLDS = ["#fff6d6", "#ffe89a", "#d9c1ff", "#9feaff", "#ffffff"];
